@@ -9,14 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from lupaxa.invisible_timing_toolkit import (
-    LOGGER_NAME,
-    HookInstallError,
-    InvisibleTimingManager,
-    apply,
-    disable,
-    enable,
-)
+from lupaxa.invisible_timing_toolkit import LOGGER_NAME, HookInstallError, InvisibleTimingManager, apply, disable, enable
 from lupaxa.invisible_timing_toolkit import manager as manager_mod
 
 
@@ -68,35 +61,21 @@ def test_file_timing_prints_open(capsys: pytest.CaptureFixture[str], tmp_path: P
     assert "note.txt" in text
 
 
-def test_logging_output_skips_stdout(
-    capsys: pytest.CaptureFixture[str],
-    caplog: pytest.LogCaptureFixture,
-    tmp_path: Path,
-) -> None:
+def test_logging_output_skips_stdout(capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture, tmp_path: Path) -> None:
     manager = InvisibleTimingManager()
     target = tmp_path / "note.txt"
     manager.enable(files=True, output="logging")
-    with (
-        caplog.at_level(logging.INFO, logger=LOGGER_NAME),
-        open(target, "w", encoding="utf-8") as handle,
-    ):
+    with caplog.at_level(logging.INFO, logger=LOGGER_NAME), open(target, "w", encoding="utf-8") as handle:
         handle.write("hello\n")
     assert "[FILE]" in _logged(caplog)
     assert _stdout(capsys) == ""
 
 
-def test_stdout_and_logging_writes_both(
-    capsys: pytest.CaptureFixture[str],
-    caplog: pytest.LogCaptureFixture,
-    tmp_path: Path,
-) -> None:
+def test_stdout_and_logging_writes_both(capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture, tmp_path: Path) -> None:
     manager = InvisibleTimingManager()
     target = tmp_path / "note.txt"
     manager.enable(files=True, output="stdout+logging")
-    with (
-        caplog.at_level(logging.INFO, logger=LOGGER_NAME),
-        open(target, "w", encoding="utf-8") as handle,
-    ):
+    with caplog.at_level(logging.INFO, logger=LOGGER_NAME), open(target, "w", encoding="utf-8") as handle:
         handle.write("hello\n")
     assert "[FILE]" in _logged(caplog)
     assert "[FILE]" in _stdout(capsys)
@@ -165,22 +144,13 @@ def test_sqlite_timing_prints_or_skips(capsys: pytest.CaptureFixture[str]) -> No
     assert "[sql]" in text or "sqlite" in text
 
 
-def test_http_timing_prints_status(
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_http_timing_prints_status(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
     requests = pytest.importorskip("requests")
 
     class _Response:
         status_code = 204
 
-    def fake_request(
-        self: object,
-        method: str,
-        url: str,
-        *args: object,
-        **kwargs: object,
-    ) -> _Response:
+    def fake_request(self: object, method: str, url: str, *args: object, **kwargs: object) -> _Response:
         del self, method, url, args, kwargs
         return _Response()
 
@@ -193,10 +163,7 @@ def test_http_timing_prints_status(
     assert "status=204" in text
 
 
-def test_missing_requests_skips_http(
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_missing_requests_skips_http(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(manager_mod, "requests", None)
     manager = InvisibleTimingManager()
     manager.enable(http=True)
@@ -204,10 +171,7 @@ def test_missing_requests_skips_http(
     assert manager._http_installed is False
 
 
-def test_disable_leaves_installed_file_hook_in_place(
-    capsys: pytest.CaptureFixture[str],
-    tmp_path: Path,
-) -> None:
+def test_disable_leaves_installed_file_hook_in_place(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
     manager = InvisibleTimingManager()
     target = tmp_path / "note.txt"
     manager.enable(files=True)

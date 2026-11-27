@@ -29,17 +29,7 @@ def enable(
     print and also log, or ``logging`` to send lines only to the
     ``invisible_timing`` logger.
     """
-    _manager.enable(
-        func=func,
-        loops=loops,
-        files=files,
-        http=http,
-        sqlite=sqlite,
-        subprocess=subprocess,
-        imports=imports,
-        modules=modules,
-        output=output,
-    )
+    _manager.enable(func=func, loops=loops, files=files, http=http, sqlite=sqlite, subprocess=subprocess, imports=imports, modules=modules, output=output)
 
 
 def apply() -> None:

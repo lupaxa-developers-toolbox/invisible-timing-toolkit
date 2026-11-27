@@ -15,16 +15,7 @@ def main() -> None:
     Lines go to stdout. Pass ``output="stdout+logging"`` to print and
     log, or ``output="logging"`` to log only.
     """
-    enable(
-        func=True,
-        loops=True,
-        files=True,
-        http=True,
-        sqlite=True,
-        subprocess=True,
-        imports=False,
-        modules={"__main__"},
-    )
+    enable(func=True, loops=True, files=True, http=True, sqlite=True, subprocess=True, imports=False, modules={"__main__"})
 
     print("\n--- functions ---")
 
@@ -53,12 +44,7 @@ def main() -> None:
 
     print("\n--- subprocess ---")
     if Path("/bin/echo").is_file():
-        result = subprocess.run(
-            ["/bin/echo", "hello"],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+        result = subprocess.run(["/bin/echo", "hello"], check=False, capture_output=True, text=True)
         print("subprocess output:", result.stdout.strip())
     else:
         print("/bin/echo is not available; subprocess timing skipped")

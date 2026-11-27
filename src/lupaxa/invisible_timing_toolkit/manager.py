@@ -99,17 +99,7 @@ class InvisibleTimingManager:
         self._thread_local = threading.local()
         self._this_module_name = __name__
 
-        if any(
-            (
-                self.func_enabled,
-                self.loops_enabled,
-                self.files_enabled,
-                self.http_enabled,
-                self.sqlite_enabled,
-                self.subproc_enabled,
-                self.imports_enabled,
-            )
-        ):
+        if any((self.func_enabled, self.loops_enabled, self.files_enabled, self.http_enabled, self.sqlite_enabled, self.subproc_enabled, self.imports_enabled)):
             self.apply()
 
     def _call_starts(self) -> dict[int, float]:
@@ -223,19 +213,11 @@ class InvisibleTimingManager:
             return
 
         if self._original_requests_request is None:
-            self._original_requests_request = cast(
-                "Callable[..., Any]", http.sessions.Session.request
-            )
+            self._original_requests_request = cast("Callable[..., Any]", http.sessions.Session.request)
 
         original_request = self._original_requests_request
 
-        def _timed_request(
-            self_: object,
-            method: str,
-            url: str,
-            *args: object,
-            **kwargs: object,
-        ) -> object:
+        def _timed_request(self_: object, method: str, url: str, *args: object, **kwargs: object) -> object:
             start = time.perf_counter()
             response = original_request(self_, method, url, *args, **kwargs)
             elapsed = time.perf_counter() - start
@@ -266,12 +248,7 @@ class InvisibleTimingManager:
 
         original_execute = self._original_sqlite_execute
 
-        def _timed_execute(
-            self_: object,
-            sql: object,
-            *args: object,
-            **kwargs: object,
-        ) -> object:
+        def _timed_execute(self_: object, sql: object, *args: object, **kwargs: object) -> object:
             start = time.perf_counter()
             result = original_execute(self_, sql, *args, **kwargs)
             elapsed = time.perf_counter() - start
@@ -303,9 +280,7 @@ class InvisibleTimingManager:
             result = original_run(*args, check=check_value, **kwargs)
             elapsed = time.perf_counter() - start
             returncode = getattr(result, "returncode", "?")
-            self._emit(
-                f"[PROC] subprocess.run{args!r} took {elapsed:.6f}s (returncode={returncode})"
-            )
+            self._emit(f"[PROC] subprocess.run{args!r} took {elapsed:.6f}s (returncode={returncode})")
             return result
 
         _subprocess.run = _timed_run  # type: ignore[assignment,misc]
@@ -321,13 +296,7 @@ class InvisibleTimingManager:
 
         original_import = self._original_import
 
-        def _timed_import(
-            name: str,
-            globalns: Mapping[str, object] | None = None,
-            localns: Mapping[str, object] | None = None,
-            fromlist: Sequence[str] | None = (),
-            level: int = 0,
-        ) -> ModuleType:
+        def _timed_import(name: str, globalns: Mapping[str, object] | None = None, localns: Mapping[str, object] | None = None, fromlist: Sequence[str] | None = (), level: int = 0) -> ModuleType:
             start = time.perf_counter()
             module = original_import(name, globalns, localns, fromlist, level)
             elapsed = time.perf_counter() - start

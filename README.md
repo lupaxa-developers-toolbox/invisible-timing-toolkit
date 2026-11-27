@@ -113,8 +113,10 @@ from lupaxa.invisible_timing_toolkit import enable
 
 enable(func=True, modules={"__main__"})
 
+
 def slow() -> None:
     return None
+
 
 slow()
 ```
